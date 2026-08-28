@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "How an Online Order Works",
+    "output": "examples/online-order.workflow.html",
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "external": {
+          "label": "You and the parcel"
+        },
+        "frontend": {
+          "label": "Screens you use"
+        },
+        "security": {
+          "label": "Checks that can fail"
+        },
+        "backend": {
+          "label": "Work the shop does"
+        },
+        "messagebus": {
+          "label": "Messages to you"
+        }
+      }
+    },
+    "views": [
+      {
+        "id": "normal",
+        "label": "The normal journey",
+        "focus": [
+          "browse",
+          "cart",
+          "checkout",
+          "pay",
+          "pack",
+          "deliver"
+        ],
+        "note": "Everything goes right: you choose, you pay, it gets packed, it arrives."
+      },
+      {
+        "id": "card-declined",
+        "label": "If your card is declined",
+        "focus": [
+          "pay",
+          "declined"
+        ],
+        "note": "The payment is refused, so nothing is ordered until you try another card."
+      },
+      {
+        "id": "out-of-stock",
+        "label": "If it is out of stock",
+        "focus": [
+          "pack",
+          "oos"
+        ],
+        "note": "You already paid, so the shop refunds you instead of shipping anything."
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "you",
+      "label": "You"
+    },
+    {
+      "id": "shop",
+      "label": "The Shop"
+    },
+    {
+      "id": "fulfil",
+      "label": "Warehouse and Delivery"
+    },
+    {
+      "id": "problems",
+      "label": "If Something Goes Wrong",
+      "variant": "exception"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ordering",
+      "label": "Ordering",
+      "fromCol": 0,
+      "toCol": 2
+    },
+    {
+      "id": "paying",
+      "label": "Paying",
+      "fromCol": 3,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "sending",
+      "label": "Getting it to you",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "mainPath": [
+    "browse",
+    "cart",
+    "checkout",
+    "pay",
+    "pack",
+    "deliver"
+  ],
+  "nodes": [
+    {
+      "id": "browse",
+      "lane": "you",
+      "col": 0,
+      "type": "external",
+      "label": "Choose Item",
+      "sublabel": "browse the shop"
+    },
+    {
+      "id": "cart",
+      "lane": "you",
+      "col": 1,
+      "type": "frontend",
+      "label": "Add to Basket",
+      "sublabel": "check the total"
+    },
+    {
+      "id": "checkout",
+      "lane": "shop",
+      "col": 2,
+      "type": "frontend",
+      "label": "Checkout",
+      "sublabel": "address + delivery"
+    },
+    {
+      "id": "pay",
+      "lane": "shop",
+      "col": 3,
+      "type": "security",
+      "label": "Take Payment",
+      "sublabel": "the card is checked",
+      "tag": "can be refused"
+    },
+    {
+      "id": "pack",
+      "lane": "fulfil",
+      "col": 4,
+      "type": "backend",
+      "label": "Pick and Pack",
+      "sublabel": "item off the shelf"
+    },
+    {
+      "id": "deliver",
+      "lane": "fulfil",
+      "col": 5,
+      "type": "external",
+      "label": "Delivered",
+      "sublabel": "package arrives"
+    },
+    {
+      "id": "declined",
+      "lane": "problems",
+      "col": 3,
+      "type": "security",
+      "label": "Card Declined",
+      "sublabel": "nothing is ordered"
+    },
+    {
+      "id": "oos",
+      "lane": "problems",
+      "col": 5,
+      "type": "messagebus",
+      "label": "Out of Stock",
+      "sublabel": "you get refunded"
+    }
+  ],
+  "edges": [
+    {
+      "id": "browse-cart",
+      "from": "browse",
+      "to": "cart",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cart-checkout",
+      "from": "cart",
+      "to": "checkout",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "route": "drop"
+    },
+    {
+      "id": "checkout-pay",
+      "from": "checkout",
+      "to": "pay",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pay-pack",
+      "from": "pay",
+      "to": "pack",
+      "label": "paid",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "route": "drop",
+      "labelDy": 24
+    },
+    {
+      "id": "pack-deliver",
+      "from": "pack",
+      "to": "deliver",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pay-declined",
+      "from": "pay",
+      "to": "declined",
+      "label": "refused",
+      "variant": "security",
+      "role": "error",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "route": "drop"
+    },
+    {
+      "id": "pack-oos",
+      "from": "pack",
+      "to": "oos",
+      "label": "none left",
+      "variant": "security",
+      "role": "error",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "route": "drop"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "How to read this",
+      "items": [
+        "Follow the bright arrows left to right: that is the normal journey",
+        "Each row is a different place: you, the shop, then the warehouse",
+        "Colour groups things by kind. It is meaning, not decoration"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "The two things that go wrong",
+      "items": [
+        "Your card is refused, so no order is placed at all",
+        "The item runs out after you paid, so the money goes back",
+        "The bottom row only ever holds problems"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Things to tap",
+      "items": [
+        "The chips along the top jump to one part of the story",
+        "Tap any box to see its details",
+        "Dark and Light swap the colour scheme"
+      ]
+    }
+  ]
+}
