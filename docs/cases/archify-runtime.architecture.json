@@ -1,0 +1,471 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Archify Runtime Architecture",
+    "output": "docs/cases/archify-runtime.architecture.html",
+    "repository": {
+      "url": "https://github.com/nalziyad/archify",
+      "revision": "0853a805003514776bef3593ecca091409828902"
+    },
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "authoring-path",
+        "label": "Authoring path",
+        "focus": [
+          "caller",
+          "cli",
+          "renderer",
+          "assembly",
+          "artifact"
+        ],
+        "note": "Typed JSON becomes a standalone HTML artifact through one spawned renderer process."
+      },
+      {
+        "id": "validation-gates",
+        "label": "Validation gates",
+        "focus": [
+          "validators",
+          "schema",
+          "geometry",
+          "checker"
+        ],
+        "note": "Three independent layers: schema shape, route composition, then a re-read of the written file."
+      },
+      {
+        "id": "proof",
+        "label": "Evidence and proof",
+        "focus": [
+          "evidence",
+          "artifact",
+          "checker",
+          "visualcheck"
+        ],
+        "note": "Source links are git-verified before render; artifact and visual checks read the delivered bytes."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "caller",
+      "type": "external",
+      "label": "Agent or CLI",
+      "sublabel": "typed JSON IR",
+      "pos": [
+        5,
+        210
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "cli",
+      "type": "backend",
+      "label": "CLI Dispatch",
+      "sublabel": "bin/archify.mjs",
+      "pos": [
+        215,
+        210
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "archify/bin/archify.mjs",
+          "line": 1599,
+          "label": "command dispatch"
+        },
+        {
+          "path": "archify/bin/archify.mjs",
+          "line": 103,
+          "end_line": 110,
+          "label": "env transport"
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "type": "security",
+      "label": "Repo Evidence",
+      "sublabel": "git cat-file",
+      "pos": [
+        215,
+        10
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "archify/renderers/shared/repository-evidence.mjs",
+          "line": 87,
+          "label": "verifyRepositoryEvidence"
+        }
+      ]
+    },
+    {
+      "id": "validators",
+      "type": "database",
+      "label": "Validators",
+      "sublabel": "ajv standalone",
+      "pos": [
+        425,
+        10
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "archify/scripts/generate-validators.mjs",
+          "line": 43,
+          "label": "ajv standaloneCode"
+        },
+        {
+          "path": "archify/renderers/shared/generated-validators.mjs",
+          "line": 1,
+          "label": "committed output"
+        }
+      ]
+    },
+    {
+      "id": "template",
+      "type": "database",
+      "label": "Template",
+      "sublabel": "viewer runtime",
+      "pos": [
+        635,
+        10
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "archify/assets/template.html",
+          "line": 1,
+          "label": "template and viewer runtime"
+        }
+      ]
+    },
+    {
+      "id": "renderer",
+      "type": "backend",
+      "label": "Renderer",
+      "sublabel": "spawned process",
+      "pos": [
+        425,
+        210
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "archify/renderers/architecture/render-architecture.mjs",
+          "line": 1,
+          "label": "architecture renderer"
+        },
+        {
+          "path": "archify/renderers/shared/cli.mjs",
+          "line": 46,
+          "label": "shared renderer head"
+        }
+      ]
+    },
+    {
+      "id": "assembly",
+      "type": "backend",
+      "label": "Assembly",
+      "sublabel": "applyTemplate",
+      "pos": [
+        635,
+        210
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "archify/renderers/shared/utils.mjs",
+          "line": 126,
+          "label": "applyTemplate"
+        },
+        {
+          "path": "archify/renderers/shared/cli.mjs",
+          "line": 55,
+          "label": "writeDiagram"
+        }
+      ]
+    },
+    {
+      "id": "schema",
+      "type": "security",
+      "label": "Schema Gate",
+      "sublabel": "typed IR shape",
+      "pos": [
+        425,
+        410
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "archify/renderers/shared/validator.mjs",
+          "line": 38,
+          "label": "validateSchema"
+        }
+      ]
+    },
+    {
+      "id": "geometry",
+      "type": "security",
+      "label": "Composition Gate",
+      "sublabel": "geometry.mjs",
+      "pos": [
+        635,
+        410
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "archify/renderers/shared/geometry.mjs",
+          "line": 340,
+          "label": "cleanFlowProblems"
+        },
+        {
+          "path": "archify/renderers/shared/geometry.mjs",
+          "line": 406,
+          "label": "cleanCrossingProblems"
+        }
+      ]
+    },
+    {
+      "id": "artifact",
+      "type": "frontend",
+      "label": "Standalone HTML",
+      "sublabel": "inline SVG",
+      "pos": [
+        845,
+        210
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "checker",
+      "type": "security",
+      "label": "Artifact Checker",
+      "sublabel": "9 checks, receipt",
+      "pos": [
+        1055,
+        210
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "archify/scripts/check-render-output.mjs",
+          "line": 62,
+          "label": "addCheck"
+        }
+      ]
+    },
+    {
+      "id": "visualcheck",
+      "type": "backend",
+      "label": "Visual Check",
+      "sublabel": "Chromium over CDP",
+      "pos": [
+        1055,
+        410
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "archify/bin/visual-check.mjs",
+          "line": 690,
+          "label": "runVisualCheck"
+        },
+        {
+          "path": "archify/bin/visual-check.mjs",
+          "line": 104,
+          "label": "findChrome"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "renderer child process",
+      "wraps": [
+        "renderer",
+        "assembly",
+        "schema",
+        "geometry"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "verification processes",
+      "wraps": [
+        "checker",
+        "visualcheck"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "caller-cli",
+      "from": "caller",
+      "to": "cli",
+      "label": "invoke",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cli-renderer",
+      "from": "cli",
+      "to": "renderer",
+      "label": "spawn",
+      "variant": "emphasis"
+    },
+    {
+      "id": "renderer-schema",
+      "from": "renderer",
+      "to": "schema",
+      "label": "validate",
+      "variant": "security",
+      "labelDy": 24
+    },
+    {
+      "id": "schema-geometry",
+      "from": "schema",
+      "to": "geometry",
+      "label": "routes",
+      "variant": "security"
+    },
+    {
+      "id": "geometry-assembly",
+      "from": "geometry",
+      "to": "assembly",
+      "label": "clean",
+      "variant": "emphasis"
+    },
+    {
+      "id": "assembly-artifact",
+      "from": "assembly",
+      "to": "artifact",
+      "label": "inject",
+      "variant": "emphasis"
+    },
+    {
+      "id": "artifact-checker",
+      "from": "artifact",
+      "to": "checker",
+      "label": "re-read",
+      "variant": "emphasis"
+    },
+    {
+      "id": "validators-renderer",
+      "from": "validators",
+      "to": "renderer",
+      "label": "compiled",
+      "variant": "dashed",
+      "labelDy": 24
+    },
+    {
+      "id": "template-assembly",
+      "from": "template",
+      "to": "assembly",
+      "label": "sentinels",
+      "variant": "dashed",
+      "labelDy": 24
+    },
+    {
+      "id": "evidence-renderer",
+      "from": "evidence",
+      "to": "renderer",
+      "label": "verified",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "via": [
+        [
+          290,
+          125
+        ],
+        [
+          500,
+          125
+        ]
+      ]
+    },
+    {
+      "id": "artifact-visualcheck",
+      "from": "artifact",
+      "to": "visualcheck",
+      "label": "screenshot",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "left",
+      "via": [
+        [
+          920,
+          442
+        ]
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Three validation layers",
+      "items": [
+        "Schema: generated ajv validators check the typed IR",
+        "Composition: geometry.mjs judges authored route geometry",
+        "Artifact: a separate process re-parses the written HTML"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Generated, not installed",
+      "items": [
+        "Validators and brand marks are committed build artifacts",
+        "ajv and simple-icons stay devDependencies",
+        "The CLI runs against a bare checkout on Node 18+"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Process boundaries",
+      "items": [
+        "Renderers are spawned, not imported",
+        "Options travel as ARCHIFY_* environment variables",
+        "The checker receipt, not the renderer, decides success"
+      ]
+    }
+  ]
+}
